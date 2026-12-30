@@ -40,6 +40,40 @@ const OPS=[],LB={};
   OPS.push({t:'say',w:'',x:l});
  }})();
 
+
+/* Ending CG presentation. Resolve ranges against the original script without
+   inserting operations or changing save positions, scores, or branching. */
+const CG_CUES={
+ m_h:['m_happy','무영이 내 어깨에 이마를 기대고 있었다.'],
+ m_b:['m_bad','무영이 먼저 걸어갔다.'],
+ j_h:['j_happy','진서가 내 코트 깃을 두 손으로 잡았다.'],
+ j_b:['j_bad','한강까지 걸어와서야 봉투를 열었다.'],
+ s_h:['s_happy','새봄이 내 어깨에 머리를 기댔다.'],
+ s_b:['s_bad','멀어지는 붉은 치마가 사람들 사이로 사라질 때까지,','집에 와서 메시지를 썼다.']
+};
+const CG_RANGES=Object.entries(CG_CUES).flatMap(([key,[label,cue,stopCue]])=>{
+ const from=LB[label];if(from===undefined)return [];
+ const start=OPS.findIndex((o,i)=>i>=from&&o.t==='say'&&o.x.startsWith(cue));
+ if(start<0)return [];
+ const end=OPS.findIndex((o,i)=>i>start&&(o.t==='end'||o.t==='bg'||(stopCue&&o.t==='say'&&o.x.startsWith(stopCue))));
+ return end>start?[{key,start,end}]:[];
+});
+const cgForPC=pc=>CG_RANGES.find(r=>pc>=r.start&&pc<r.end)?.key;
+function renderEndingCG(){
+ const layer=$('#cg-art');if(!layer)return;
+ const key=G&&cgForPC(G.pc),url=key&&URLS['ending_'+key];
+ if(url){
+  if(layer.dataset.cg!==key){layer.dataset.cg=key;layer.style.backgroundImage=`url("${url}")`}
+  layer.hidden=false;$('#game').classList.add('ending-cg-active');
+ }else{
+  layer.hidden=true;layer.dataset.cg='';layer.style.backgroundImage='';$('#game').classList.remove('ending-cg-active');
+ }
+}
+function clearEndingCG(){
+ const layer=$('#cg-art');if(layer){layer.hidden=true;layer.dataset.cg='';layer.style.backgroundImage='';}
+ $('#game').classList.remove('ending-cg-active');
+}
+
 /* ───── 저장소 ───── */
 const mem={};const KEY='haebogo2.';
 const store={get(k,d){try{const v=localStorage.getItem(KEY+k);if(v!=null)return JSON.parse(v)}catch(e){}return k in mem?JSON.parse(mem[k]):d},
@@ -60,6 +94,7 @@ const dstr=d=>{const [a,b]=d.split('/');return `${a}월 ${b}일`};
 function setBg(k){$('#bg').style.backgroundImage=BG[k]?`url(${URLS[BG[k]]})`:'';petal(k==='han'?1:k==='black'?.35:0)}
 function badge(){$('#date b').textContent=dstr(G.date);$('#date span').textContent=G.place;$('#date span').hidden=!G.place}
 function drawCast(talk){
+ renderEndingCG();
  const c=$('#cast'),n=G.stage.length;c.className=(n>1?'two ':'')+(G.close?'close':'');
  const portrait=innerHeight>innerWidth;
  for(const k of 'MJS'){
@@ -173,16 +208,18 @@ function ask(q,yes,fn,no){modal('확인',`<p>${q}</p><div class="bt"><button cla
 function logView(){modal('지난 대화','<div id="log">'+G.log.map(o=>o.w==='pick'?`<p class="pick">▶ ${esc(fill(o.x))}</p>`:`<p>${o.w?`<b style="--c:${col(o.w)}">${esc(who[o.w]())}</b>`:''}${esc(fill(o.x))}</p>`).join('')+'</div>',m=>{const b=m.querySelector('.body');b.scrollTop=b.scrollHeight})}
 function sound(){const r=(k,l,a,b)=>`<div class="row"><label for="c_${k}">${l}</label><input id="c_${k}" type="range" min="${a}" max="${b}" value="${cfg[k]}"></div>`;
  modal('소리와 글자',r('bgm','배경 음악',0,100)+r('sfx','효과음',0,100)+r('spd','글자 속도',1,10)+'<p class="hint">글자 속도를 끝까지 올리면 한 번에 나와요.</p>',m=>m.querySelectorAll('input').forEach(i=>{i.oninput=()=>{cfg[i.id.slice(2)]=+i.value;store.set('cfg',cfg);vol()};i.onchange=()=>i.id==='c_sfx'&&sfx('pick')}),1)}
-function endsView(){modal(`엔딩 모음 ${seen.length} / 6`,'<div class="grid e">'+Object.entries(ENDS).map(([k,e])=>{const ok=seen.includes(k);return `<button class="slot end ${ok?'':'lock'}" data-k="${k}" ${ok?'':'disabled'} style="background-image:linear-gradient(${e.happy?'#7a3f8c,#c76a93':'#2d2252,#4c4677'})"><img src="${spr(e.e)}" alt=""><div class="in"><b>${ok?e.t:'???'}</b><div style="white-space:normal">${ok?CH[e.c].n+' · '+(e.happy?'해피엔딩':'배드엔딩'):CH[e.c].n+' · '+e.hint}</div></div></button>`}).join('')+'</div><p class="hint" style="margin-top:14px">본 엔딩을 누르면 그 장면을 다시 볼 수 있어요.</p>',m=>m.querySelectorAll('.end').forEach(b=>b.onclick=()=>{const g=fresh(store.get('name','서하'));g.pc=LB[ENDS[b.dataset.k].at];g.date='4/30';restore(g,true)}))}
+function endsView(){modal(`엔딩 모음 ${seen.length} / 6`,'<div class="grid e">'+Object.entries(ENDS).map(([k,e])=>{const ok=seen.includes(k);return `<button class="slot end ${ok?'':'lock'}" data-k="${k}" ${ok?'':'disabled'} style="background-image:linear-gradient(${e.happy?'#7a3f8c,#c76a93':'#2d2252,#4c4677'})"><img src="${spr(e.e)}" alt=""><div class="in"><b>${ok?e.t:'???'}</b><div style="white-space:normal">${ok?CH[e.c].n+' · '+(e.happy?'해피엔딩':'배드엔딩'):CH[e.c].n+' · '+e.hint}</div></div></button>`}).join('')+'</div><p class="hint" style="margin-top:14px">본 엔딩을 누르면 그 장면을 다시 볼 수 있어요.</p>',m=>m.querySelectorAll('.end').forEach(b=>{const key=b.dataset.k,cg=seen.includes(key)&&URLS['ending_'+key];if(cg){b.classList.add('cg-unlocked');b.style.backgroundImage=`url("${cg}")`;const im=b.querySelector('img');if(im)im.hidden=true}b.onclick=()=>{const g=fresh(store.get('name','서하'));g.pc=LB[ENDS[key].at];g.date='4/30';restore(g,true)}}))}
 function ending(k){
  const e=ENDS[k];mode='end';stopSkip();auto=false;menuState();store.set('read',[...read]);const first=!seen.includes(k);if(first){seen.push(k);store.set('ends',seen)}
  const el=$('#ending');el.style.setProperty('--c',col(e.c));
+ const cg=URLS['ending_'+k];el.classList.toggle('has-cg',!!cg);if(cg)el.style.setProperty('--ending-art',`url("${cg}")`);else el.style.removeProperty('--ending-art');clearEndingCG();
  el.innerHTML=`<div class="k">${CH[e.c].n} · ${e.happy?'해피엔딩':'배드엔딩'}</div><h2>${e.t}</h2><p>${e.d}</p><p class="hint">엔딩 모음 ${seen.length} / 6</p><div class="bt">${!replay&&store.get('cp')?'<button class="btn" id="e1">4월 17일부터 다시</button>':''}<button class="btn" id="e2">엔딩 모음</button><button class="btn p" id="e3">타이틀로</button></div>`;
  el.hidden=false;$('#play').hidden=true;const r=el.querySelector('#e1');if(r)r.onclick=()=>restore(store.get('cp'));el.querySelector('#e2').onclick=endsView;el.querySelector('#e3').onclick=toTitle}
 function toTitle(){
+ clearEndingCG();
  run++;mode='title';busy=false;waiting=false;stopSkip();auto=false;menuState();clearTimeout(autoT);clearTimeout(typing&&typing.t);typing=null;closeModal();
  $('#cast').innerHTML='';$('#play').hidden=true;$('#ending').hidden=true;$('#title').hidden=false;$('#fade').classList.remove('on');
- $('#title').style.backgroundImage=`url(${URLS.bg_hangang_night})`;$('[data-t=cont]').disabled=!store.get('auto',null);petal(1);music('title')}
+ $('#title').style.backgroundImage=`url(${URLS.bg_hangang_night})`;if(URLS.title_cover){$('#title').style.setProperty('--title-keyart',`url("${URLS.title_cover}")`);$('#title').classList.add('keyart')}$('[data-t=cont]').disabled=!store.get('auto',null);petal(1);music('title')}
 function newGame(){modal('이름을 알려주세요',`<p>31세 직장인. 오늘부터 미뤄둔 일을 시작합니다.</p><input id="nm" maxlength="8" value="${esc(store.get('name','서하'))}" autocomplete="off" aria-label="주인공 이름"><p class="hint">성을 빼고 이름만 적으면 대사가 자연스러워요.</p><div class="bt"><button class="btn p" id="ok">4월 1일로</button></div>`,m=>{const i=m.querySelector('#nm');i.focus();i.select();const f=()=>{const n=i.value.trim().slice(0,8)||'서하';store.set('name',n);restore(fresh(n))};m.querySelector('#ok').onclick=f;i.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();f()}}},1)}
 
 /* ───── 입력 ───── */

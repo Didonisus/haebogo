@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>해보고 포기할게요</title>
+<title>이게 왜 연애가 됨?</title>
 <style>
 @font-face{font-family:GD;src:url(%%FONT_GD%%) format("woff2")}
 @font-face{font-family:JU;src:url(%%FONT_JU%%) format("woff2")}
@@ -288,9 +288,98 @@ body{font-family:GD,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
   #date{padding:5px 9px;top:2%}#date b{font-size:16px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01s!important}}
+
+/* Title key art and ending CGs. */
+#title.keyart{
+  background-image:var(--title-keyart)!important;
+  background-size:cover;background-position:center;
+  background-color:#211a32;background-repeat:no-repeat;
+}
+#title.keyart #tc{display:none}
+#title.keyart::after{
+  background:linear-gradient(90deg,#120e23b8 0%,#17132a90 20%,#21172a00 48%);
+}
+#title.keyart #tl{
+  left:4.4%;max-width:30.5%;top:50%;transform:translateY(-50%);
+}
+#title.keyart #logo{
+  font:400 clamp(28px,5.6cqw,90px)/1.05 JU,GD,sans-serif;
+  color:#fff1d7;letter-spacing:-.045em;
+  -webkit-text-stroke:1px #fff1d7;
+  text-shadow:3px 4px 0 #49314d,0 7px 25px #120d25dd;
+}
+#title.keyart #logo span:first-child{font-size:.83em}
+#title.keyart #logo span+span{margin-top:3px;color:#ffcfdb;-webkit-text-stroke:1px #ffcfdb}
+#title.keyart #tl .sub{
+  margin:14px 0 22px;font-size:clamp(12px,1.5cqw,19px);
+  line-height:1.55;color:#fbe8e0;text-shadow:0 2px 5px #120d25;
+}
+#title.keyart #tm{width:min(100%,340px);gap:7px}
+#title.keyart #tm button{border-color:#cdb3d1;background:#2e253de8;box-shadow:inset 0 0 0 2px #685173,0 4px #140d1f;min-height:clamp(33px,6cqh,49px)}
+#title.keyart #tm button:first-child{background:#f2d2ad;color:#38263c;border-color:#fff2d9;box-shadow:inset 0 0 0 2px #b08b9c,0 4px #140d1f}
+#title.keyart #tm button:hover:not(:disabled),#title.keyart #tm button:focus-visible{background:#ffdfc2;color:#2d2035;border-color:#fff1d6}
+#cg-art{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat;background-color:#1c1726;pointer-events:none;animation:cg-reveal .5s ease-out}
+@keyframes cg-reveal{from{opacity:.2}to{opacity:1}}
+#game.ending-cg-active #cast{visibility:hidden}
+#ending.has-cg{
+  background:var(--ending-art) center/cover no-repeat #201629;isolation:isolate;
+  justify-content:flex-end;align-items:flex-start;text-align:left;
+  padding:clamp(22px,4cqw,62px);gap:4px;
+}
+#ending.has-cg::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(0deg,#171322fa 0%,#1e172bd4 22%,#1b14264a 49%,transparent 74%);
+}
+#ending.has-cg .k{font:700 clamp(14px,1.65cqw,21px) GD,sans-serif;letter-spacing:.04em;text-shadow:0 2px 4px #140f21}
+#ending.has-cg h2{font:900 clamp(28px,4.6cqw,66px)/1.1 "Noto Serif KR","Noto Serif CJK KR","Batang",GD,serif;margin:2px 0;color:#ffe8c5}
+#ending.has-cg p{font-size:clamp(14px,1.7cqw,22px);text-shadow:0 2px 6px #140d21}
+#ending.has-cg p.hint{font-size:14px}
+#ending.has-cg .bt{justify-content:flex-start;margin-top:13px}
+#ending.has-cg .btn{min-height:40px;font-size:clamp(13px,1.5cqw,17px);padding:0 18px}
+.end.cg-unlocked{aspect-ratio:16/11;background-position:center;background-size:cover}
+.end.cg-unlocked .in{background:linear-gradient(0deg,#21182cf5,#21182cbb)}
+@media (orientation:portrait){
+  #title.keyart{background-size:150% auto;background-position:right top}
+  #title.keyart::after{background:linear-gradient(0deg,#21162b 0%,#21162b 41%,#21162bea 52%,#21162b25 73%,transparent 86%)}
+  #title.keyart #tl{top:auto;left:7%;right:7%;bottom:calc(4% + env(safe-area-inset-bottom));transform:none;max-width:none}
+  #title.keyart #logo{font-size:clamp(35px,10vw,54px);line-height:1.02}
+  #title.keyart #tl .sub{font-size:14px;margin:8px 0 14px}
+  #title.keyart #tm{width:100%;gap:6px}
+  #title.keyart #tm button{min-height:40px}
+  #cg-art{background-size:auto 100%;background-position:center}
+  #ending.has-cg{background-size:auto 64%;background-position:center top;padding:7% 6% calc(6% + env(safe-area-inset-bottom))}
+  #ending.has-cg::before{background:linear-gradient(0deg,#201629 0%,#201629 31%,#201629ed 42%,transparent 71%)}
+  #ending.has-cg h2{font-size:clamp(27px,8vw,43px)}
+  #ending.has-cg .k{font-size:15px}#ending.has-cg p{font-size:16px}
+  #ending.has-cg .bt{width:100%;gap:7px}
+  #ending.has-cg .btn{flex:1;min-width:max-content;padding:0 10px;font-size:14px}
+}
+@media (orientation:portrait) and (max-height:670px){
+  #title.keyart #tl{bottom:3%}#title.keyart #logo{font-size:32px}
+  #title.keyart #tl .sub{font-size:12px;margin:6px 0 9px}
+  #title.keyart #tm button{min-height:33px;padding:5px 10px}
+  #title.keyart #tm{gap:5px}
+}
+@media (orientation:landscape) and (max-height:520px){
+  #title.keyart #logo{font-size:clamp(25px,5.3cqw,43px)}
+  #title.keyart #tl .sub{font-size:11px;margin:5px 0 8px}
+  #title.keyart #tm button{min-height:27px}
+  #title.keyart #tm{gap:4px}
+  #ending.has-cg{padding:3%;gap:1px}#ending.has-cg h2{font-size:30px}
+  #ending.has-cg .bt{margin-top:6px}#ending.has-cg .btn{min-height:30px}
+}
+@media (prefers-reduced-motion:reduce){#cg-art{animation:none}}
+
+/* Keep all gallery cards aligned, and keep illustrated faces in view on phones. */
+.end{aspect-ratio:16/11}
+@media (orientation:portrait){
+ #cg-art{background-size:100% auto;background-position:center 23%}
+ #ending.has-cg{background-size:100% auto;background-position:center 14%}
+ #ending.has-cg::before{background:linear-gradient(0deg,#201629 0%,#201629 34%,#201629ee 44%,transparent 71%)}
+}
 </style></head><body>
 <div id="game">
- <div class="bg" id="bg"></div><div id="cast"></div><canvas id="petals"></canvas>
+ <div class="bg" id="bg"></div><div id="cg-art" hidden aria-hidden="true"></div><div id="cast"></div><canvas id="petals"></canvas>
  <div id="play" hidden>
   <div id="hearts"></div>
   <div id="date"><b></b><span></span></div>
@@ -299,7 +388,7 @@ body{font-family:GD,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
    <nav id="menu"><button data-m="save">SAVE</button><button data-m="load">LOAD</button><button data-m="skip">SKIP</button><button data-m="auto">AUTO</button><button data-m="log">LOG</button><button data-m="sound">소리</button><button data-m="title">TITLE</button></nav></div>
  </div>
  <div id="fade"></div>
- <div id="title"><div id="tc"></div><div id="tl"><h1 id="logo"><span>해보고</span><span>포기할게요</span></h1><p class="sub">4월 한 달, 미뤄둔 세 가지를 시작했다.</p>
+ <div id="title"><div id="tc"></div><div id="tl"><h1 id="logo"><span>이게 왜</span><span>연애가 됨?</span></h1><p class="sub">그냥 해보려고 했는데, 이렇게 됐다.</p>
   <div id="tm"><button data-t="new">처음부터</button><button data-t="cont">이어하기</button><button data-t="load">불러오기</button><button data-t="ends">엔딩 모음</button><button data-t="sound">소리와 글자</button></div></div></div>
  <div id="ending" hidden></div><div id="modal"></div><div id="toast" role="status"></div>
 </div>
