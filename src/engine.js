@@ -17,15 +17,15 @@ const ENDS={
  m_b:{c:'M',e:'Md',t:'수강 종료',d:'끝내 "네"라고만 대답했다. 넘어져도 된다는 말은 남았다.',hint:'"네"만 하다 보면',at:'m_bad'},
  j_b:{c:'J',e:'Jx',t:'찾아가지 않은 옷',d:'옷은 완성되었고, 가게는 비어 있었다.',hint:'사과를 미루다 보면',at:'j_bad'},
  s_b:{c:'S',e:'Sx',t:'읽음 1',d:'그녀의 소식은 이제 노래로만 듣는다.',hint:'괜찮은 척을 받아주다 보면',at:'s_bad'}};
-const MEET={M:['무영을 만난다. 숙제 검사가 있다','무영을 만난다. 창가 자리에 있을 것 같다','무영을 만난다. 오늘은 수업이 없는 날'],
- J:['진서를 만난다. 안감을 고르기로 했다','진서를 만난다. 1층에 내려와 있다는데','진서를 만날 수 있을까. 한강에 들러본다'],
- S:['새봄을 만난다. 케이크를 먹자고 했다','새봄을 만난다. 첫 소절 맞히기를 하자고 했다','새봄을 만난다. 들려줄 노래가 있다고 한다']};
-const MEETP={'4/9':'모처럼 정시에 퇴근했다. 누구를 만나러 갈까?','4/12':'벚꽃이 지기 시작했다. 오늘은 누구를 만날까?','4/15':'모임까지 이틀. 그 전에 보고 싶은 사람은?'};
+const MEET={M:['무영의 수업에 간다. 숙제 검사가 있다','무영이 LP 카페에 있다고 한다. 들러본다','무영은 오늘 수업이 없다. 와인바에 가본다'],
+ J:['진서를 찾아간다. 코트 안감을 골라야 한다','진서가 1층에 내려와 있다는데. 가본다','진서를 만날 수 있을까. 한강에 들러본다'],
+ S:['새봄네 합주에 간다. 끝나고 뒤풀이가 있다','새봄이 첫 소절 맞히기를 한다고 한다. 껴본다','새봄이 새 노래를 들려준다고 한다. 한강으로 간다']};
+const MEETP={'4/9':'모처럼 정시에 퇴근했다. 누구를 만나러 갈까?','4/12':'벚꽃이 지기 시작했다. 오늘은 누구를 만날까?','4/15':'모임까지 이틀. 그 전에 만나볼 사람은?'};
 
 /* ───── 대본 읽기 ───── */
 const OPS=[],LB={};
 (function(){
- let ch=null,cur='';
+ let ch=null,cur='';const wh=[];
  const eff=s=>{const o={};(s||'').trim().split(/\s+/).forEach(x=>{const m=x.match(/^([mjsh])([+-]\d+)$/);if(m)o[m[1]]=+m[2]});return o};
  const closeOpt=()=>{if(ch&&ch.o.length){const g={t:'goto',pc:-1};OPS.push(g);ch.g.push(g)}};
  for(const raw of SRC.split('\n')){
@@ -34,6 +34,10 @@ const OPS=[],LB={};
   if(l==='??'){const op={t:'choice',opts:[]};OPS.push(op);ch={o:op.opts,g:[]};continue}
   if(l==='??/'){closeOpt();ch.g.forEach(g=>g.pc=OPS.length);ch=null;continue}
   if(l.startsWith('* ')){closeOpt();const [a,b]=l.slice(2).split(' | ');ch.o.push({text:a,eff:eff(b),pc:OPS.length});continue}
+  /* 호감도 분기: &when m>=5 / &else / &fi */
+  if(m=l.match(/^&when ([mjs])>=(\d+)$/)){const o={t:'when',v:m[1],n:+m[2],pc:-1};OPS.push(o);wh.push(o);continue}
+  if(l==='&else'){const g={t:'goto',pc:-1};OPS.push(g);wh.pop().pc=OPS.length;wh.push(g);continue}
+  if(l==='&fi'){wh.pop().pc=OPS.length;continue}
   if(l[0]==='&'){const [c,...a]=l.slice(1).split(' ');OPS.push({t:c,a});continue}
   if(m=l.match(/^([MJS])([dshx]): (.+)$/)){OPS.push({t:'say',w:m[1],e:m[2],x:m[3]});continue}
   if(m=l.match(/^(\{n\}|사장님): (.+)$/)){OPS.push({t:'say',w:m[1]==='{n}'?'N':'O',x:m[2]});continue}
@@ -75,11 +79,11 @@ function clearEndingCG(){
 }
 
 /* ───── 저장소 ───── */
-const mem={};const KEY='haebogo2.';
+const mem={};const KEY='haebogo3.';
 const store={get(k,d){try{const v=localStorage.getItem(KEY+k);if(v!=null)return JSON.parse(v)}catch(e){}return k in mem?JSON.parse(mem[k]):d},
  set(k,v){const s=JSON.stringify(v);mem[k]=s;try{localStorage.setItem(KEY+k,s);return true}catch(e){return false}}};
 /* 이전 판에서 본 엔딩과 설정만 이어받는다. 저장 위치는 대본이 달라져 옮기지 않는다 */
-try{for(const k of ['ends','cfg','name']){const v=localStorage.getItem('haebogo1.'+k);if(v!=null&&localStorage.getItem(KEY+k)==null)localStorage.setItem(KEY+k,v)}}catch(e){}
+try{for(const o of ['haebogo2.','haebogo1.'])for(const k of ['ends','cfg','name']){const v=localStorage.getItem(o+k);if(v!=null&&localStorage.getItem(KEY+k)==null)localStorage.setItem(KEY+k,v)}}catch(e){}
 const cfg=Object.assign({bgm:55,sfx:60,spd:6},store.get('cfg',{}));
 const read=new Set(store.get('read',[])); let seen=store.get('ends',[]);
 
@@ -108,7 +112,7 @@ function drawCast(talk){
   el.className='ch on '+(talk===k?'talk':n>1&&talk&&'MJS'.includes(talk)?'dim':'');
  }}
 function hearts(k){const h=$('#hearts');for(let i=0;i<5;i++){const e=document.createElement('i');e.textContent='♥';e.style.cssText=`--c:${col(k)};--x:${(i-2)*34}px;left:${(i-2)*22}px;animation-delay:${i*.07}s`;h.append(e);setTimeout(()=>e.remove(),1700)}sfx('heart')}
-let toastT;function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
+let toastT;function toast(s,bond){const t=$('#toast'),d=$('#date');t.textContent=s;t.classList.toggle('bond',!!bond);if(bond){t.style.setProperty('--by',d.offsetTop+d.offsetHeight+10+'px');t.style.setProperty('--bx',d.offsetLeft+'px')}t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
 
 /* ───── 대사 ───── */
 const who={N:()=>G.name,O:()=>'사장님',M:()=>'무영',J:()=>'진서',S:()=>'새봄'};
@@ -143,7 +147,7 @@ async function go(){
    if(!was){read.add(G.pc);if(read.size%8===0)store.set('read',[...read])}
    G.last={w:o.w,x:o.x};logAdd({w:o.w,x:o.x});busy=false;autosave();showLine(o,skip||ctrl);return}
   if(o.t==='choice'){busy=false;return choose(o.opts.map((p,i)=>({text:fill(p.text),i})),'',i=>{const p=o.opts[i];logAdd({w:'pick',x:p.text});apply(p.eff);G.pc=p.pc;go()})}
-  if(o.t==='meet'){busy=false;return choose([...'MJS'].map(c=>({text:MEET[c][G.cnt[c]],c})),MEETP[o.a[0]],i=>{const c='MJS'[i];logAdd({w:'pick',x:MEET[c][G.cnt[c]]});G.date=o.a[0];G.cnt[c]++;G.lm=c;G[c.toLowerCase()]+=3;G.ret=G.pc+1;G.pc=LB[c.toLowerCase()+G.cnt[c]];go()})}
+  if(o.t==='meet'){busy=false;return choose([...'MJS'].map(c=>({text:MEET[c][G.cnt[c]],c})),MEETP[o.a[0]],i=>{const c='MJS'[i];logAdd({w:'pick',x:MEET[c][G.cnt[c]]});G.date=o.a[0];G.cnt[c]++;G.lm=c;gain(c.toLowerCase(),1);G.ret=G.pc+1;G.pc=LB[c.toLowerCase()+G.cnt[c]];go()})}
   if(o.t==='lead'){const mx=Math.max(G.m,G.j,G.s),top=['m','j','s'].filter(c=>G[c]===mx),l=(G.lm||'M').toLowerCase();G.pc=LB[o.a[0]+'_'+(top.includes(l)?l:top[0])];continue}
   if(o.t==='route'){
    const mx=Math.max(G.m,G.j,G.s),top=[...'MJS'].filter(c=>G[c.toLowerCase()]===mx);
@@ -151,9 +155,10 @@ async function go(){
    if(top.length>1){busy=false;return choose(top.map(c=>({text:CH[c].n,c})),'제일 먼저 눈이 간 사람은',i=>{logAdd({w:'pick',x:CH[top[i]].n});lock(top[i])})}
    lock(top[0]);return}
   if(o.t==='end'){busy=false;return ending(o.a[0])}
+  if(o.t==='when'){G.pc=G[o.v]>=o.n?G.pc+1:o.pc;continue}
   if(o.t==='goto'){G.pc=o.a?LB[o.a[0]]:o.pc;continue}
   if(o.t==='ret'){G.pc=G.ret;continue}
-  if(o.t==='if'){const lbl=o.a[o.a.length-1],c=o.a[0]==='lie'?G.lie:G.h<+o.a[0].split('<')[1];G.pc=c?LB[lbl]:G.pc+1;continue}
+  if(o.t==='if'){const lbl=o.a[o.a.length-1],[v,n]=o.a[0].split('<'),c=v==='lie'?G.lie:G[v]<+n;G.pc=c?LB[lbl]:G.pc+1;continue}
   if(o.t==='flag')G.lie=1;
   if(o.t==='date'){G.date=o.a[0];badge()}
   if(o.t==='bgm'){G.bgm=o.a[0];music(G.bgm)}
@@ -170,7 +175,10 @@ async function go(){
   }
   G.pc++;
  }}
-function apply(e){for(const k in e){G[k]+=e[k];if(k!=='h'&&e[k]>0)hearts(k.toUpperCase())}}
+/* 사이가 한 단계 가까워지면 알려준다 */
+const TIER=[[3,'얼굴을 익힌 사이'],[6,'조금 편해진 사이'],[9,'자꾸 신경 쓰이는 사이']];
+function gain(k,n){if(k==='h'){G.h+=n;return}const a=G[k];G[k]=Math.max(0,a+n);const t=TIER.filter(x=>a<x[0]&&G[k]>=x[0]).pop();if(t)toast(`${CH[k.toUpperCase()].n} · ${t[1]}`,1)}
+function apply(e){for(const k in e){gain(k,e[k]);if(k!=='h'&&e[k]>0)hearts(k.toUpperCase())}}
 function choose(opts,prompt,cb){
  waiting=false;stopSkip();ctrl=false;clearTimeout(autoT);$('#next').hidden=true;
  if(!prompt&&G.last)showStatic();else if(prompt){$('#name').hidden=true;$('#text').textContent=prompt}
@@ -208,7 +216,7 @@ function ask(q,yes,fn,no){modal('확인',`<p>${q}</p><div class="bt"><button cla
 function logView(){modal('지난 대화','<div id="log">'+G.log.map(o=>o.w==='pick'?`<p class="pick">▶ ${esc(fill(o.x))}</p>`:`<p>${o.w?`<b style="--c:${col(o.w)}">${esc(who[o.w]())}</b>`:''}${esc(fill(o.x))}</p>`).join('')+'</div>',m=>{const b=m.querySelector('.body');b.scrollTop=b.scrollHeight})}
 function sound(){const r=(k,l,a,b)=>`<div class="row"><label for="c_${k}">${l}</label><input id="c_${k}" type="range" min="${a}" max="${b}" value="${cfg[k]}"></div>`;
  modal('소리와 글자',r('bgm','배경 음악',0,100)+r('sfx','효과음',0,100)+r('spd','글자 속도',1,10)+'<p class="hint">글자 속도를 끝까지 올리면 한 번에 나와요.</p>',m=>m.querySelectorAll('input').forEach(i=>{i.oninput=()=>{cfg[i.id.slice(2)]=+i.value;store.set('cfg',cfg);vol()};i.onchange=()=>i.id==='c_sfx'&&sfx('pick')}),1)}
-function endsView(){modal(`엔딩 모음 ${seen.length} / 6`,'<div class="grid e">'+Object.entries(ENDS).map(([k,e])=>{const ok=seen.includes(k);return `<button class="slot end ${ok?'':'lock'}" data-k="${k}" ${ok?'':'disabled'} style="background-image:linear-gradient(${e.happy?'#7a3f8c,#c76a93':'#2d2252,#4c4677'})"><img src="${spr(e.e)}" alt=""><div class="in"><b>${ok?e.t:'???'}</b><div style="white-space:normal">${ok?CH[e.c].n+' · '+(e.happy?'해피엔딩':'배드엔딩'):CH[e.c].n+' · '+e.hint}</div></div></button>`}).join('')+'</div><p class="hint" style="margin-top:14px">본 엔딩을 누르면 그 장면을 다시 볼 수 있어요.</p>',m=>m.querySelectorAll('.end').forEach(b=>{const key=b.dataset.k,cg=seen.includes(key)&&URLS['ending_'+key];if(cg){b.classList.add('cg-unlocked');b.style.backgroundImage=`url("${cg}")`;const im=b.querySelector('img');if(im)im.hidden=true}b.onclick=()=>{const g=fresh(store.get('name','서하'));g.pc=LB[ENDS[key].at];g.date='4/30';restore(g,true)}}))}
+function endsView(){modal(`엔딩 모음 ${seen.length} / 6`,'<div class="grid e">'+Object.entries(ENDS).map(([k,e])=>{const ok=seen.includes(k);return `<button class="slot end ${ok?'':'lock'}" data-k="${k}" ${ok?'':'disabled'} style="background-image:linear-gradient(${e.happy?'#7a3f8c,#c76a93':'#2d2252,#4c4677'})"><img src="${spr(e.e)}" alt=""><div class="in"><b>${ok?e.t:'???'}</b><div style="white-space:normal">${ok?CH[e.c].n+' · '+(e.happy?'해피엔딩':'배드엔딩'):CH[e.c].n+' · '+e.hint}</div></div></button>`}).join('')+'</div><p class="hint" style="margin-top:14px">본 엔딩을 누르면 그 장면을 다시 볼 수 있어요.</p>',m=>m.querySelectorAll('.end').forEach(b=>{const key=b.dataset.k,cg=seen.includes(key)&&URLS['ending_'+key];if(cg){b.classList.add('cg-unlocked');b.style.backgroundImage=`url("${cg}")`;const im=b.querySelector('img');if(im)im.hidden=true}b.onclick=()=>{const g=fresh(store.get('name','서하'));g.pc=LB[ENDS[key].at];g.m=g.j=g.s=99;g.date='4/30';restore(g,true)}}))}
 function ending(k){
  const e=ENDS[k];mode='end';stopSkip();auto=false;menuState();store.set('read',[...read]);const first=!seen.includes(k);if(first){seen.push(k);store.set('ends',seen)}
  const el=$('#ending');el.style.setProperty('--c',col(e.c));
@@ -233,7 +241,7 @@ $('#menu').onclick=e=>{const m=e.target.dataset.m;if(!m)return;e.stopPropagation
  if(m==='log'){stopSkip();logView()} if(m==='sound'){stopSkip();sound()}
  if(m==='title')ask(replay?'타이틀로 돌아갈까요?':'타이틀로 돌아갈까요? 지금 위치는 자동 저장돼요.','타이틀로',()=>{if(!replay&&!busy)store.set('auto',snap());store.set('read',[...read]);toTitle()})};
 /* 다음 줄이 처음 보는 글이면 전부 넘기기 */
-function read0(){let p=G.pc+1;for(let i=0;i<12&&OPS[p];i++,p++){const o=OPS[p];if(o.t==='say')return read.has(p);if(o.t==='goto'){p=(o.a?LB[o.a[0]]:o.pc)-1;continue}if(o.t==='choice'||o.t==='meet')return true}return true}
+function read0(){let p=G.pc+1;for(let i=0;i<12&&OPS[p];i++,p++){const o=OPS[p];if(o.t==='say')return read.has(p);if(o.t==='when'){if(G[o.v]<o.n)p=o.pc-1;continue}if(o.t==='goto'){p=(o.a?LB[o.a[0]]:o.pc)-1;continue}if(o.t==='choice'||o.t==='meet')return true}return true}
 $('#tm').onclick=e=>{const t=e.target.dataset.t;audio();if(!t)return;if(t==='new')newGame();if(t==='cont')restore(store.get('auto'));if(t==='load')slots('load');if(t==='ends')endsView();if(t==='sound')sound()};
 addEventListener('keydown',e=>{audio();
  if(e.key==='Escape'&&modalOpen()){closeModal();return}

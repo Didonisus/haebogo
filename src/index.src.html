@@ -377,6 +377,8 @@ body{font-family:GD,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
  #ending.has-cg{background-size:100% auto;background-position:center 14%}
  #ending.has-cg::before{background:linear-gradient(0deg,#201629 0%,#201629 34%,#201629ee 44%,transparent 71%)}
 }
+/* 관계 변화 알림: 얼굴을 가리지 않게 날짜 아래에 둔다 */
+#toast.bond{top:var(--by)!important;bottom:auto!important;left:var(--bx)!important;right:auto!important;transform:none!important;font-size:14px;padding:7px 12px}
 </style></head><body>
 <div id="game">
  <div class="bg" id="bg"></div><div id="cg-art" hidden aria-hidden="true"></div><div id="cast"></div><canvas id="petals"></canvas>
