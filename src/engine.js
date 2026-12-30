@@ -38,6 +38,8 @@ const OPS=[],LB={};
   if(m=l.match(/^&when ([mjs])>=(\d+)$/)){const o={t:'when',v:m[1],n:+m[2],pc:-1};OPS.push(o);wh.push(o);continue}
   if(l==='&else'){const g={t:'goto',pc:-1};OPS.push(g);wh.pop().pc=OPS.length;wh.push(g);continue}
   if(l==='&fi'){wh.pop().pc=OPS.length;continue}
+  /* 메시지 창: @보낸사람: 내용. T는 시각 */
+  if(m=l.match(/^@([MJSNOCT]): (.+)$/)){OPS.push({t:'msg',w:m[1],x:m[2]});continue}
   if(l[0]==='&'){const [c,...a]=l.slice(1).split(' ');OPS.push({t:c,a});continue}
   if(m=l.match(/^([MJS])([dshx]): (.+)$/)){OPS.push({t:'say',w:m[1],e:m[2],x:m[3]});continue}
   if(m=l.match(/^(\{n\}|사장님): (.+)$/)){OPS.push({t:'say',w:m[1]==='{n}'?'N':'O',x:m[2]});continue}
@@ -79,17 +81,17 @@ function clearEndingCG(){
 }
 
 /* ───── 저장소 ───── */
-const mem={};const KEY='haebogo3.';
+const mem={};const KEY='haebogo4.';
 const store={get(k,d){try{const v=localStorage.getItem(KEY+k);if(v!=null)return JSON.parse(v)}catch(e){}return k in mem?JSON.parse(mem[k]):d},
  set(k,v){const s=JSON.stringify(v);mem[k]=s;try{localStorage.setItem(KEY+k,s);return true}catch(e){return false}}};
 /* 이전 판에서 본 엔딩과 설정만 이어받는다. 저장 위치는 대본이 달라져 옮기지 않는다 */
-try{for(const o of ['haebogo2.','haebogo1.'])for(const k of ['ends','cfg','name']){const v=localStorage.getItem(o+k);if(v!=null&&localStorage.getItem(KEY+k)==null)localStorage.setItem(KEY+k,v)}}catch(e){}
+try{for(const o of ['haebogo3.','haebogo2.','haebogo1.'])for(const k of ['ends','cfg','name']){const v=localStorage.getItem(o+k);if(v!=null&&localStorage.getItem(KEY+k)==null)localStorage.setItem(KEY+k,v)}}catch(e){}
 const cfg=Object.assign({bgm:55,sfx:60,spd:6},store.get('cfg',{}));
 const read=new Set(store.get('read',[])); let seen=store.get('ends',[]);
 
 /* ───── 상태 ───── */
 let G=null, run=0, mode='title', busy=false, typing=null, skip=false, skipAll=false, auto=false, autoT=0, waiting=false, ctrl=false, replay=false;
-const fresh=n=>({v:1,name:n,pc:0,m:0,j:0,s:0,h:0,lie:0,cnt:{M:0,J:0,S:0},ret:-1,bg:'black',place:'',date:'4/1',bgm:'none',stage:[],close:false,last:null,log:[]});
+const fresh=n=>({v:1,name:n,pc:0,m:0,j:0,s:0,h:0,lie:0,cnt:{M:0,J:0,S:0},ret:-1,bg:'black',place:'',date:'4/1',bgm:'none',stage:[],close:false,last:null,log:[],chat:null});
 const cho=s=>{const c=(s.trim().split(/\s+/).pop()||'');const o=[...c].map(k=>{const n=k.charCodeAt(0)-0xAC00;return n>=0&&n<11172?'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[Math.floor(n/588)]:''}).join('');return o||c.slice(0,2).toUpperCase()};
 const fill=s=>s.replaceAll('{n}',G.name).replaceAll('{초성}',cho(G.name));
 const dstr=d=>{const [a,b]=d.split('/');return `${a}월 ${b}일`};
@@ -115,7 +117,7 @@ function hearts(k){const h=$('#hearts');for(let i=0;i<5;i++){const e=document.cr
 let toastT;function toast(s,bond){const t=$('#toast'),d=$('#date');t.textContent=s;t.classList.toggle('bond',!!bond);if(bond){t.style.setProperty('--by',d.offsetTop+d.offsetHeight+10+'px');t.style.setProperty('--bx',d.offsetLeft+'px')}t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
 
 /* ───── 대사 ───── */
-const who={N:()=>G.name,O:()=>'사장님',M:()=>'무영',J:()=>'진서',S:()=>'새봄'};
+const who={N:()=>G.name,O:()=>'사장님',C:()=>'최 대리',M:()=>'무영',J:()=>'진서',S:()=>'새봄'};
 function showLine(o,instant){
  const nm=$('#name'),tx=$('#text');nm.hidden=!o.w;if(o.w){nm.textContent=who[o.w]();nm.style.setProperty('--c',col(o.w))}
  const s=fill(o.x);clearTimeout(typing&&typing.t);typing=null;tx.scrollTop=0;
@@ -126,8 +128,30 @@ function showLine(o,instant){
  const tick=()=>{i++;a.textContent=chs.slice(0,i).join('');b.textContent=chs.slice(i).join('');if(i>=chs.length)return done();typing.t=setTimeout(tick,/[.?!…,]/.test(chs[i-1])&&chs[i]===' '?d*4:d)};
  typing={t:0,done};waiting=false;tick();
 }
-function arm(){clearTimeout(autoT);if(!waiting||modalOpen()||mode!=='play')return;
- if(skip||ctrl)autoT=setTimeout(next,32);else if(auto)autoT=setTimeout(next,900+[...$('#text').textContent].length*62)}
+/* ───── 휴대폰 메시지 창 ───── */
+function renderPhone(dots){
+ const c=G&&G.chat,p=$('#phone');$('#game').classList.toggle('phone-on',!!c);p.hidden=!c;if(!c)return;
+ p.querySelector('header b').textContent=c.t;p.querySelector('header span').textContent=c.w==='G'?'5':'';
+ const L=p.querySelector('.talk');L.innerHTML=c.m.map((m,i)=>{
+  if(m.w==='T')return `<p class="tm">${esc(m.x)}</p>`;
+  const x=fill(m.x),md=x.match(/^\[(사진|영상|음성 메시지)\] ?(.*)$/),gone=m.del||x==='[삭제]',me=m.w==='N',pv=c.m[i-1],nm=!me&&(!pv||pv.w!==m.w);
+  return `<div class="msg ${me?'me':''}">${nm?`<b style="--c:${col(m.w)}">${esc(who[m.w]())}</b>`:''}<span class="bb ${gone?'gone':md?'media':''}">${gone?'삭제된 메시지입니다':md?`<i>${md[1]}</i>${esc(md[2])}`:esc(x)}</span>${me&&m.u?`<small>${m.u}</small>`:''}</div>`}).join('')+(dots?'<div class="msg"><span class="bb dots" aria-label="입력 중"><i></i><i></i><i></i></span></div>':'');
+ fitPhone();
+}
+function fitPhone(){
+ if(!G||!G.chat)return;const p=$('#phone'),g=$('#game'),b=$('#choices'),box=$('#box');let y=box.offsetTop-30;
+ const pick=!b.hidden&&b.children.length,tall=g.clientHeight>g.clientWidth;g.classList.toggle('phone-pick',!!pick);
+ if(pick&&tall)y=Math.min(y,b.offsetTop+b.firstElementChild.offsetTop-10);
+ p.style.height=Math.max(110,y-p.offsetTop)+'px';const L=p.querySelector('.talk');L.scrollTop=L.scrollHeight}
+function showMsg(o,instant){
+ const c=G.chat;clearTimeout(typing&&typing.t);typing=null;waiting=false;
+ const add=()=>{if(c.at===G.pc)return;if(o.w!=='N'&&c.w!=='G')c.m.forEach(m=>m.u=0);c.m.push({w:o.w,x:o.x,u:o.w==='N'?(c.w==='G'?4:1):0});c.at=G.pc;logAdd({w:o.w,x:o.x})};
+ const done=()=>{if(typing)clearTimeout(typing.t);typing=null;add();renderPhone();asT=0;autosave();waiting=true;$('#next').hidden=false;arm(o.x)};
+ if(o.w==='N'||instant||c.at===G.pc)return done();
+ $('#next').hidden=true;renderPhone(true);typing={t:setTimeout(done,420+Math.min(600,o.x.length*22)),done};
+}
+function arm(msg){clearTimeout(autoT);if(!waiting||modalOpen()||mode!=='play')return;
+ if(skip||ctrl)autoT=setTimeout(next,32);else if(auto)autoT=setTimeout(next,900+[...(typeof msg==='string'?msg:$('#text').textContent)].length*62)}
 function next(){
  if(mode!=='play'||busy||modalOpen())return;
  if(typing){clearTimeout(typing.t);typing.done();return}
@@ -146,6 +170,14 @@ async function go(){
    if(skip&&!skipAll&&!was){stopSkip();toast('여기부터 처음 보는 이야기예요. SKIP을 한 번 더 누르면 계속 넘겨요')}
    if(!was){read.add(G.pc);if(read.size%8===0)store.set('read',[...read])}
    G.last={w:o.w,x:o.x};logAdd({w:o.w,x:o.x});busy=false;autosave();showLine(o,skip||ctrl);return}
+  if(o.t==='msg'){
+   if(o.w==='T'){G.chat.m.push({w:'T',x:o.x});G.pc++;continue}
+   const was=read.has(G.pc);if(skip&&!skipAll&&!was){stopSkip();toast('여기부터 처음 보는 이야기예요. SKIP을 한 번 더 누르면 계속 넘겨요')}
+   if(!was)read.add(G.pc);busy=false;if(G.last)showStatic();showMsg(o,skip||ctrl);return}
+  if(o.t==='chat'){G.chat=o.a[0]==='end'?null:{w:o.a[0],t:o.a.slice(1).join(' '),m:[],at:-1};renderPhone()}
+  if(o.t==='name'){G.chat.t=o.a.join(' ');renderPhone()}
+  if(o.t==='read'){G.chat.m.forEach(m=>{if(m.w==='N')m.u=+o.a[0]});renderPhone()}
+  if(o.t==='del'){const ms=G.chat.m.filter(m=>m.w!=='T').slice(-o.a[0]);(o.a[1]?ms.slice(0,o.a[1]):ms).forEach(m=>m.del=1);renderPhone()}
   if(o.t==='choice'){busy=false;return choose(o.opts.map((p,i)=>({text:fill(p.text),i})),'',i=>{const p=o.opts[i];logAdd({w:'pick',x:p.text});apply(p.eff);G.pc=p.pc;go()})}
   if(o.t==='meet'){busy=false;return choose([...'MJS'].map(c=>({text:MEET[c][G.cnt[c]],c})),MEETP[o.a[0]],i=>{const c='MJS'[i];logAdd({w:'pick',x:MEET[c][G.cnt[c]]});G.date=o.a[0];G.cnt[c]++;G.lm=c;gain(c.toLowerCase(),1);G.ret=G.pc+1;G.pc=LB[c.toLowerCase()+G.cnt[c]];go()})}
   if(o.t==='lead'){const mx=Math.max(G.m,G.j,G.s),top=['m','j','s'].filter(c=>G[c]===mx),l=(G.lm||'M').toLowerCase();G.pc=LB[o.a[0]+'_'+(top.includes(l)?l:top[0])];continue}
@@ -168,7 +200,7 @@ async function go(){
   if(o.t==='bg'){
    const f=$('#fade'),q=skip||ctrl;$('#next').hidden=true;
    if(!q){f.classList.add('on');$('#box').style.opacity=0;await wait(380);if(id!==run)return}
-   G.bg=o.a[0];G.place=o.a.slice(1).join(' ')||PLACE[G.bg];G.stage=[];G.close=false;
+   G.bg=o.a[0];G.place=o.a.slice(1).join(' ')||PLACE[G.bg];G.stage=[];G.close=false;G.chat=null;renderPhone();
    if(OPS[G.pc+1]&&OPS[G.pc+1].t==='date')G.date=OPS[G.pc+1].a[0];
    setBg(G.bg);drawCast('');badge();$('#text').textContent='';$('#name').hidden=true;
    if(!q){await wait(120);if(id!==run)return;f.classList.remove('on');$('#box').style.opacity='';await wait(260);if(id!==run)return}
@@ -176,7 +208,7 @@ async function go(){
   G.pc++;
  }}
 /* 사이가 한 단계 가까워지면 알려준다 */
-const TIER=[[3,'얼굴을 익힌 사이'],[6,'조금 편해진 사이'],[9,'자꾸 신경 쓰이는 사이']];
+const TIER=[[3,'얼굴을 익힌 사이'],[7,'조금 편해진 사이'],[10,'자꾸 신경 쓰이는 사이']];
 function gain(k,n){if(k==='h'){G.h+=n;return}const a=G[k];G[k]=Math.max(0,a+n);const t=TIER.filter(x=>a<x[0]&&G[k]>=x[0]).pop();if(t)toast(`${CH[k.toUpperCase()].n} · ${t[1]}`,1)}
 function apply(e){for(const k in e){gain(k,e[k]);if(k!=='h'&&e[k]>0)hearts(k.toUpperCase())}}
 function choose(opts,prompt,cb){
@@ -185,8 +217,8 @@ function choose(opts,prompt,cb){
  autosave();const b=$('#choices');b.innerHTML='';
  const t0=performance.now();
  opts.forEach((p,i)=>{const e=document.createElement('button');e.className='opt';e.textContent=p.text;if(p.c){e.dataset.c=p.c;e.style.setProperty('--c',col(p.c))}
-  e.onclick=ev=>{ev.stopPropagation();if(performance.now()-t0<280)return;b.hidden=true;b.innerHTML='';sfx('pick');cb(i)};b.append(e)});
- b.hidden=false;
+  e.onclick=ev=>{ev.stopPropagation();if(performance.now()-t0<280)return;b.hidden=true;b.innerHTML='';fitPhone();sfx('pick');cb(i)};b.append(e)});
+ b.hidden=false;fitPhone();
 }
 function showStatic(){const o=G.last,nm=$('#name');clearTimeout(typing&&typing.t);typing=null;nm.hidden=!o.w;if(o.w){nm.textContent=who[o.w]();nm.style.setProperty('--c',col(o.w))}$('#text').textContent=fill(o.x)}
 
@@ -196,7 +228,7 @@ let asT=0;function autosave(){if(replay)return;const n=Date.now();if(n-asT<1500&
 function restore(s,rp){
  run++;replay=!!rp;G=JSON.parse(JSON.stringify(s));stopSkip();auto=false;menuState();clearTimeout(typing&&typing.t);typing=null;waiting=false;busy=false;
  closeModal();mode='play';$('#title').hidden=true;$('#ending').hidden=true;$('#play').hidden=false;$('#choices').hidden=true;$('#fade').classList.remove('on');$('#box').style.opacity='';
- $('#cast').innerHTML='';setBg(G.bg);badge();drawCast(G.last?G.last.w:'');music(G.bgm);
+ $('#cast').innerHTML='';setBg(G.bg);badge();drawCast(G.last?G.last.w:'');renderPhone();music(G.bgm);
  if(OPS[G.pc].t==='say')G.log.pop();go()}
 function slots(kind){
  const ss=store.get('slots',[]);const cont=kind==='load';
@@ -241,7 +273,7 @@ $('#menu').onclick=e=>{const m=e.target.dataset.m;if(!m)return;e.stopPropagation
  if(m==='log'){stopSkip();logView()} if(m==='sound'){stopSkip();sound()}
  if(m==='title')ask(replay?'타이틀로 돌아갈까요?':'타이틀로 돌아갈까요? 지금 위치는 자동 저장돼요.','타이틀로',()=>{if(!replay&&!busy)store.set('auto',snap());store.set('read',[...read]);toTitle()})};
 /* 다음 줄이 처음 보는 글이면 전부 넘기기 */
-function read0(){let p=G.pc+1;for(let i=0;i<12&&OPS[p];i++,p++){const o=OPS[p];if(o.t==='say')return read.has(p);if(o.t==='when'){if(G[o.v]<o.n)p=o.pc-1;continue}if(o.t==='goto'){p=(o.a?LB[o.a[0]]:o.pc)-1;continue}if(o.t==='choice'||o.t==='meet')return true}return true}
+function read0(){let p=G.pc+1;for(let i=0;i<12&&OPS[p];i++,p++){const o=OPS[p];if(o.t==='say'||o.t==='msg'&&o.w!=='T')return read.has(p);if(o.t==='when'){if(G[o.v]<o.n)p=o.pc-1;continue}if(o.t==='goto'){p=(o.a?LB[o.a[0]]:o.pc)-1;continue}if(o.t==='choice'||o.t==='meet')return true}return true}
 $('#tm').onclick=e=>{const t=e.target.dataset.t;audio();if(!t)return;if(t==='new')newGame();if(t==='cont')restore(store.get('auto'));if(t==='load')slots('load');if(t==='ends')endsView();if(t==='sound')sound()};
 addEventListener('keydown',e=>{audio();
  if(e.key==='Escape'&&modalOpen()){closeModal();return}
@@ -256,7 +288,7 @@ addEventListener('keydown',e=>{audio();
  if(e.key==='Control'&&!e.repeat){ctrl=true;if(typing)typing.done();else arm()}});
 addEventListener('keyup',e=>{if(e.key==='Control'){ctrl=false;clearTimeout(autoT);arm()}});
 addEventListener('blur',()=>{ctrl=false});
-addEventListener('resize',()=>{if(G&&mode==='play')drawCast(G.last?G.last.w:'')});
+addEventListener('resize',()=>{if(G&&mode==='play'){drawCast(G.last?G.last.w:'');fitPhone()}});
 addEventListener('pagehide',()=>{if(mode==='play'&&!replay&&!busy)store.set('auto',snap());store.set('read',[...read])});
 
 /* ───── 꽃잎 ───── */

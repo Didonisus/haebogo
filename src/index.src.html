@@ -23,7 +23,7 @@ button{background:none;border:0;cursor:pointer;touch-action:manipulation}
 .ch img.old{position:absolute;left:0;top:0;animation:fo .22s forwards}
 @keyframes fo{to{opacity:0}}
 .ch.on{opacity:1}.ch.talk{filter:none}.ch.dim{filter:brightness(.5) saturate(.8)}
-.ch[data-c=M]{--h:97%}.ch[data-c=J]{--h:95%;--b:-7%}.ch[data-c=S]{--h:95%;--b:-3%}
+.ch[data-c=M]{--h:97%}.ch[data-c=J]{--h:109%;--b:-19%}.ch[data-c=S]{--h:95%;--b:-3%}
 #petals{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #fade{position:absolute;inset:0;background:#150a29;opacity:0;pointer-events:none;transition:opacity .35s}
 #fade.on{opacity:1}
@@ -96,8 +96,8 @@ button{background:none;border:0;cursor:pointer;touch-action:manipulation}
 #toast.on{opacity:1}
 @media (orientation:portrait){
  :root{--fs:clamp(16.5px,4.5vw,25px)}
- .ch[data-c=M]{--h:min(86%,190vw)}.ch[data-c=J]{--h:min(83%,184vw);--b:-4%}.ch[data-c=S]{--h:min(83%,184vw);--b:-2%}
- #cast.two .ch{--h:min(74%,150vw);--b:4%}#cast.two .ch[data-c=J]{--b:0%}#cast.two .ch[data-c=S]{--b:2%}
+ .ch[data-c=M]{--h:min(86%,190vw)}.ch[data-c=J]{--h:min(95%,211vw);--b:-14%}.ch[data-c=S]{--h:min(83%,184vw);--b:-2%}
+ #cast.two .ch{--h:min(74%,150vw);--b:4%}#cast.two .ch[data-c=J]{--h:min(85%,172vw);--b:-8%}#cast.two .ch[data-c=S]{--b:2%}
  #box{height:clamp(196px,29vh,270px)}#choices{inset:0 0 clamp(210px,31vh,284px);justify-content:flex-end}
  #menu{justify-content:space-between;left:4px;right:4px;gap:0}#menu button{padding:0 7px;font-size:13px;min-height:40px;letter-spacing:.02em}#menu button.act{min-height:28px;margin:6px 0}
  #text{bottom:42px}
@@ -379,9 +379,33 @@ body{font-family:GD,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 }
 /* 관계 변화 알림: 얼굴을 가리지 않게 날짜 아래에 둔다 */
 #toast.bond{top:var(--by)!important;bottom:auto!important;left:var(--bx)!important;right:auto!important;transform:none!important;font-size:14px;padding:7px 12px}
+
+/* 휴대폰 메시지 창 */
+#phone{position:absolute;z-index:1;left:50%;top:3.5%;transform:translateX(-50%);width:min(430px,88%);height:300px;display:flex;flex-direction:column;background:#3b2e4d;border:2px solid #c9afd2;box-shadow:0 6px 0 rgba(19,15,32,.55);overflow:hidden}
+#phone[hidden]{display:none}
+#phone header{flex:none;display:flex;gap:8px;align-items:baseline;padding:9px 16px;background:#241b33;border-bottom:1px solid #694e76;color:#f4d6ae;font-size:16px}
+#phone header b{font-weight:700}#phone header span{color:#c9afd2;font-size:14px}
+#phone .talk{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+#phone .talk>:first-child{margin-top:auto}
+#phone .tm{align-self:center;margin:4px 0;font-size:12.5px;color:#d9c8e6}
+#phone .msg{display:flex;flex-wrap:wrap;align-items:flex-end;gap:3px 6px;max-width:84%;align-self:flex-start}
+#phone .msg.me{align-self:flex-end;flex-direction:row-reverse;flex-wrap:nowrap}
+#phone .msg b{flex-basis:100%;font-size:13px;font-weight:700;color:var(--c,#f4d6ae);margin-top:4px}
+#phone .bb{background:#fff0dc;color:#302233;padding:7px 12px;border-radius:4px 13px 13px 13px;font-size:clamp(14.5px,1.5vmin + 5px,17px);line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+#phone .me .bb{background:#e3b4ca;border-radius:13px 4px 13px 13px}
+#phone .bb.gone{background:transparent;border:1px solid #9a84ad;color:#d9c8e6}
+#phone .bb.media{padding:14px 14px 10px;background:#d8c3dd}#phone .bb.media i{display:block;font-style:normal;font-size:12px;color:#5d4570}
+#phone small{font-size:12.5px;color:#f4d6ae}
+#phone .dots{display:flex;gap:4px;padding:12px 14px}#phone .dots i{width:6px;height:6px;border-radius:50%;background:#8a6f8f;animation:dt 1s infinite}#phone .dots i:nth-child(2){animation-delay:.15s}#phone .dots i:nth-child(3){animation-delay:.3s}
+@keyframes dt{50%{opacity:.25}}
+#game.phone-on #cast{opacity:0}#hearts{z-index:6}
+#game.phone-pick #choices{background:none}
+@media (orientation:landscape){#game.phone-pick #phone{left:16%;transform:none;width:33%}#game.phone-pick #choices{left:50%;padding-left:12px;padding-right:20px}#game.phone-pick .opt{width:100%}}
+@media (orientation:portrait){#phone{top:11%}#game.phone-pick #choices{justify-content:flex-end}}
+@media (max-height:460px) and (orientation:landscape){#phone header{padding:4px 12px;font-size:14px}#phone .talk{padding:6px 10px}#phone .bb{font-size:14px;padding:4px 10px}}
 </style></head><body>
 <div id="game">
- <div class="bg" id="bg"></div><div id="cg-art" hidden aria-hidden="true"></div><div id="cast"></div><canvas id="petals"></canvas>
+ <div class="bg" id="bg"></div><div id="cg-art" hidden aria-hidden="true"></div><div id="cast"></div><section id="phone" aria-label="휴대폰 메시지" hidden><header><b></b><span></span></header><div class="talk" role="log" aria-live="polite"></div></section><canvas id="petals"></canvas>
  <div id="play" hidden>
   <div id="hearts"></div>
   <div id="date"><b></b><span></span></div>
