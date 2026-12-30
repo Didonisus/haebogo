@@ -13,7 +13,7 @@ const col=c=>`var(--${c})`, spr=t=>URLS[CH[t[0]].k+'_'+EX[t[1]]];
 const ENDS={
  m_h:{c:'M',e:'Mh',happy:1,t:'손 잡아도 돼요',d:'무영이 처음으로 먼저 기댔다.',hint:'따를 때와 맞설 때를 구분하면',at:'m_happy'},
  j_h:{c:'J',e:'Js',happy:1,t:'안감의 이름',d:'겉에서는 보이지 않는 곳에 두 사람의 이니셜이 있다.',hint:'나중에, 라는 말을 아끼면',at:'j_happy'},
- s_h:{c:'S',e:'Ss',happy:1,t:'앙코르',d:'불안하다고 말한 밤, 아침까지 함께 있었다.',hint:'다정하게 선을 그으면',at:'s_happy'},
+ s_h:{c:'S',e:'Ss',happy:1,t:'앙코르',d:'불안하다고 말한 밤, 아침까지 함께 있었다.',hint:'도망가지 않고, 다정하게 선을 그으면',at:'s_happy'},
  m_b:{c:'M',e:'Md',t:'수강 종료',d:'끝내 "네"라고만 대답했다. 넘어져도 된다는 말은 남았다.',hint:'"네"만 하다 보면',at:'m_bad'},
  j_b:{c:'J',e:'Jx',t:'찾아가지 않은 옷',d:'옷은 완성되었고, 가게는 비어 있었다.',hint:'사과를 미루다 보면',at:'j_bad'},
  s_b:{c:'S',e:'Sx',t:'읽음 1',d:'그녀의 소식은 이제 노래로만 듣는다.',hint:'괜찮은 척을 받아주다 보면',at:'s_bad'}};
@@ -81,11 +81,11 @@ function clearEndingCG(){
 }
 
 /* ───── 저장소 ───── */
-const mem={};const KEY='haebogo4.';
+const mem={};const KEY='haebogo5.';
 const store={get(k,d){try{const v=localStorage.getItem(KEY+k);if(v!=null)return JSON.parse(v)}catch(e){}return k in mem?JSON.parse(mem[k]):d},
  set(k,v){const s=JSON.stringify(v);mem[k]=s;try{localStorage.setItem(KEY+k,s);return true}catch(e){return false}}};
 /* 이전 판에서 본 엔딩과 설정만 이어받는다. 저장 위치는 대본이 달라져 옮기지 않는다 */
-try{for(const o of ['haebogo3.','haebogo2.','haebogo1.'])for(const k of ['ends','cfg','name']){const v=localStorage.getItem(o+k);if(v!=null&&localStorage.getItem(KEY+k)==null)localStorage.setItem(KEY+k,v)}}catch(e){}
+try{for(const o of ['haebogo4.','haebogo3.','haebogo2.','haebogo1.'])for(const k of ['ends','cfg','name']){const v=localStorage.getItem(o+k);if(v!=null&&localStorage.getItem(KEY+k)==null)localStorage.setItem(KEY+k,v)}}catch(e){}
 const cfg=Object.assign({bgm:55,sfx:60,spd:6},store.get('cfg',{}));
 const read=new Set(store.get('read',[])); let seen=store.get('ends',[]);
 
