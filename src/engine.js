@@ -53,7 +53,7 @@ const CG_CUES={
  j_h:['j_happy','진서가 내 코트 깃을 두 손으로 잡았다.'],
  j_b:['j_bad','한강까지 걸어와서야 봉투를 열었다.'],
  s_h:['s_happy','새봄이 내 어깨에 머리를 기댔다.'],
- s_b:['s_bad','멀어지는 붉은 치마가 사람들 사이로 사라질 때까지,','집에 와서 메시지를 썼다.']
+ s_b:['s_bad','멀어지는 분홍 체크 치마가 사람들 사이로 사라질 때까지,','집에 와서 메시지를 썼다.']
 };
 const CG_RANGES=Object.entries(CG_CUES).flatMap(([key,[label,cue,stopCue]])=>{
  const from=LB[label];if(from===undefined)return [];
