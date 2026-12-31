@@ -4,7 +4,7 @@
 
 플레이: https://didonisus.github.io/haebogo/
 
-다른 게임: [완성하지 말아주세요](misw/) · 플레이: https://didonisus.github.io/haebogo/misw/
+다른 게임: [완성하지 말아주세요](miwanseong/) · 플레이: https://didonisus.github.io/haebogo/miwanseong/
 
 ## 고치는 법
 

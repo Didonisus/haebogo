@@ -2,7 +2,7 @@
 
 밤 여덟 시, 그리다 만 남자들이 걸어 나온다. 선택지에 따라 결말이 갈리는 연애 시뮬레이션 게임. 엔딩 6종.
 
-플레이: https://didonisus.github.io/haebogo/misw/
+플레이: https://didonisus.github.io/haebogo/miwanseong/
 
 `src/` 안에는 대본과 엔딩 그림이 그대로 들어 있다. 다 보기 전에는 열지 않는 것을 권한다.
 
