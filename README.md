@@ -4,6 +4,8 @@
 
 플레이: https://didonisus.github.io/haebogo/
 
+다른 게임: [완성하지 말아주세요](misw/) · 플레이: https://didonisus.github.io/haebogo/misw/
+
 ## 고치는 법
 
 1. `src/script1.txt`(4월 1일~17일)와 `src/script2.txt`(루트와 엔딩)에서 대본을 고친다.
